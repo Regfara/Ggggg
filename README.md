@@ -99,3 +99,15 @@ php artisan serve
 | `/admin` | Админ |
 | `/register` | Регистрация |
 | `/login` | Вход |
+
+## Ошибка «no such table: articles»
+
+Значит, таблицы ещё не созданы. В терминале остановить сервер (Ctrl + C) и выполнить:
+
+```bash
+cd C:\Users\User\Desktop\Ggggg-main\news
+php artisan migrate:fresh --seed
+php artisan serve
+```
+
+На вопрос о подтверждении ответить `yes`. Затем обновить страницу http://127.0.0.1:8000
