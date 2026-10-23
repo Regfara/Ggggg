@@ -77,27 +77,13 @@ function demoArticles(): array
 }
 }
 
-// Главная — все новости сайта
-Route::get('/', function () {
-    return view('index', ['articles' => demoArticles()]);
-})->name('home');
+// Все разделы выводятся одним шаблоном index.blade.php, раздел передаётся в $page
+Route::get('/', fn () => view('index', ['page' => 'home', 'articles' => demoArticles()]))->name('home');
 
-// Категория — на первом этапе выводим одну категорию: «Информационные технологии»
-Route::get('/category', function () {
-    $articles = array_filter(demoArticles(), fn ($a) => $a['slug'] === 'it');
+Route::get('/category', fn () => view('index', ['page' => 'category', 'articles' => demoArticles()]))->name('category');
 
-    return view('category', [
-        'categoryName' => 'Информационные технологии',
-        'articles' => $articles,
-    ]);
-})->name('category');
+Route::get('/journalist', fn () => view('index', ['page' => 'journalist', 'articles' => demoArticles()]))->name('journalist');
 
-// Журналист — форма написания и редактирования статьи
-Route::get('/journalist', function () {
-    return view('journalist', ['articles' => demoArticles()]);
-})->name('journalist');
-
-// Админ — управление статьями и ролями пользователей
 Route::get('/admin', function () {
     $users = [
         ['name' => 'Анна Смирнова', 'email' => 'anna@example.com', 'role' => 'journalist'],
@@ -106,5 +92,5 @@ Route::get('/admin', function () {
         ['name' => 'Дмитрий Орлов', 'email' => 'dmitry@example.com', 'role' => 'admin'],
     ];
 
-    return view('admin', ['articles' => demoArticles(), 'users' => $users]);
+    return view('index', ['page' => 'admin', 'articles' => demoArticles(), 'users' => $users]);
 })->name('admin');

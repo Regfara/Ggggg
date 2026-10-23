@@ -2,27 +2,32 @@
 
 Новостной сайт на Laravel на тему **«Научный прогресс»** (подкатегории: ИТ, медицина, космос).
 
+## Структура
+
+```
+resources
+├── css
+│   └── app.css
+├── js
+│   └── app.js
+└── views
+    ├── components
+    │   └── header.blade.php
+    ├── index.blade.php
+    └── welcome.blade.php
+```
+
+- `components/header.blade.php` — компонент с шапкой и подвалом, вызывается на каждой странице: `<x-header title="..."> ... </x-header>`.
+- `index.blade.php` — все четыре раздела сайта. Какой показать, решает переменная `$page` из `routes/web.php`.
+
 ## Разделы
 
-| Раздел | Адрес | Шаблон |
-|---|---|---|
-| Главная — все новости | `/` | `resources/views/index.blade.php` |
-| Категория — одна категория (ИТ) | `/category` | `resources/views/category.blade.php` |
-| Журналист — форма написания/редактирования статьи | `/journalist` | `resources/views/journalist.blade.php` |
-| Админ — удаление, блокировка, редактирование статей и смена ролей | `/admin` | `resources/views/admin.blade.php` |
-
-## Компоненты
-
-Шапка и подвал вынесены в отдельные компоненты и вызываются на каждой странице отдельно:
-
-```
-resources/views/components/
-├── header.blade.php        <x-header title="..." />
-├── footer.blade.php        <x-footer />
-└── article-card.blade.php  <x-article-card :article="$article" />
-```
-
-Стили: `public/css/style.css`. Маршруты: `routes/web.php` (пока с тестовыми данными, без базы данных).
+| Раздел | Адрес |
+|---|---|
+| Главная — все новости | `/` |
+| Категория — одна категория (ИТ) | `/category` |
+| Журналист — форма написания и редактирования статьи | `/journalist` |
+| Админ — удаление, блокировка, редактирование статей и смена ролей | `/admin` |
 
 ## Запуск
 
