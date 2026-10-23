@@ -14,16 +14,16 @@
 {{-- Шапка --}}
 <header class="header">
     <div class="container header__inner">
-        <a href="{{ route('home') }}" class="logo">
+        <a href="{{ url('/') }}" class="logo">
             <span class="logo__mark">НП</span>
             <span class="logo__text">Научный прогресс</span>
         </a>
 
         <nav class="nav">
-            <a href="{{ route('home') }}" class="nav__link {{ request()->routeIs('home') ? 'nav__link--active' : '' }}">Главная</a>
-            <a href="{{ route('category') }}" class="nav__link {{ request()->routeIs('category') ? 'nav__link--active' : '' }}">Категория</a>
-            <a href="{{ route('journalist') }}" class="nav__link {{ request()->routeIs('journalist') ? 'nav__link--active' : '' }}">Журналист</a>
-            <a href="{{ route('admin') }}" class="nav__link {{ request()->routeIs('admin') ? 'nav__link--active' : '' }}">Админ</a>
+            <a href="{{ url('/') }}" class="nav__link {{ request()->is('/') ? 'nav__link--active' : '' }}">Главная</a>
+            <a href="{{ url('/category') }}" class="nav__link {{ request()->is('category') ? 'nav__link--active' : '' }}">Категория</a>
+            <a href="{{ url('/journalist') }}" class="nav__link {{ request()->is('journalist') ? 'nav__link--active' : '' }}">Журналист</a>
+            <a href="{{ url('/admin') }}" class="nav__link {{ request()->is('admin') ? 'nav__link--active' : '' }}">Админ</a>
         </nav>
 
         <form class="search" action="#" method="get">
@@ -46,10 +46,10 @@
         </div>
 
         <nav class="footer__nav">
-            <a href="{{ route('home') }}">Главная</a>
-            <a href="{{ route('category') }}">Категория</a>
-            <a href="{{ route('journalist') }}">Журналист</a>
-            <a href="{{ route('admin') }}">Админ</a>
+            <a href="{{ url('/') }}">Главная</a>
+            <a href="{{ url('/category') }}">Категория</a>
+            <a href="{{ url('/journalist') }}">Журналист</a>
+            <a href="{{ url('/admin') }}">Админ</a>
         </nav>
 
         <div class="footer__copy">&copy; {{ date('Y') }} Научный прогресс. Все права защищены.</div>

@@ -1,10 +1,88 @@
-{{-- Все разделы сайта. Какой раздел показать, определяет переменная $page из routes/web.php --}}
+{{-- Все разделы сайта в одном шаблоне. Раздел выбирается по адресу страницы: /, /category, /journalist, /admin --}}
 @php
+    $page = match (true) {
+        request()->is('category') => 'category',
+        request()->is('journalist') => 'journalist',
+        request()->is('admin') => 'admin',
+        default => 'home',
+    };
+
     $titles = [
         'home' => 'Главная',
         'category' => 'Информационные технологии',
         'journalist' => 'Журналист',
         'admin' => 'Админ',
+    ];
+
+    // Тестовые данные (базы данных пока нет)
+    $articles = [
+        [
+            'id' => 1,
+            'title' => 'Новая языковая модель научилась писать код без ошибок',
+            'excerpt' => 'Исследователи представили модель, которая проверяет собственный код перед тем, как выдать ответ.',
+            'category' => 'ИТ',
+            'slug' => 'it',
+            'author' => 'Анна Смирнова',
+            'date' => '20.10.2026',
+            'status' => 'Опубликована',
+        ],
+        [
+            'id' => 2,
+            'title' => 'Квантовый компьютер на 1000 кубитов прошёл первые испытания',
+            'excerpt' => 'Учёные сообщили о стабильной работе системы в течение нескольких часов подряд.',
+            'category' => 'ИТ',
+            'slug' => 'it',
+            'author' => 'Игорь Петров',
+            'date' => '19.10.2026',
+            'status' => 'Опубликована',
+        ],
+        [
+            'id' => 3,
+            'title' => 'Вакцина от гриппа нового типа защищает сразу от нескольких штаммов',
+            'excerpt' => 'Клинические испытания третьей фазы показали высокую эффективность препарата.',
+            'category' => 'Медицина',
+            'slug' => 'medicine',
+            'author' => 'Мария Козлова',
+            'date' => '18.10.2026',
+            'status' => 'На проверке',
+        ],
+        [
+            'id' => 4,
+            'title' => 'Ультразвук помогает доставлять лекарства точно к опухоли',
+            'excerpt' => 'Метод уменьшает побочные эффекты и снижает необходимую дозу препарата.',
+            'category' => 'Медицина',
+            'slug' => 'medicine',
+            'author' => 'Мария Козлова',
+            'date' => '17.10.2026',
+            'status' => 'Опубликована',
+        ],
+        [
+            'id' => 5,
+            'title' => 'Телескоп обнаружил воду в атмосфере далёкой экзопланеты',
+            'excerpt' => 'Планета находится в обитаемой зоне своей звезды на расстоянии 120 световых лет.',
+            'category' => 'Космос',
+            'slug' => 'space',
+            'author' => 'Дмитрий Орлов',
+            'date' => '16.10.2026',
+            'status' => 'Опубликована',
+        ],
+        [
+            'id' => 6,
+            'title' => 'Многоразовая ракета совершила двадцатый полёт',
+            'excerpt' => 'Первая ступень успешно вернулась на посадочную площадку после выведения спутников.',
+            'category' => 'Космос',
+            'slug' => 'space',
+            'author' => 'Дмитрий Орлов',
+            'date' => '15.10.2026',
+            'status' => 'Заблокирована',
+        ],
+    ];
+
+    $users = [
+        ['name' => 'Анна Смирнова', 'email' => 'anna@example.com', 'role' => 'journalist'],
+        ['name' => 'Игорь Петров', 'email' => 'igor@example.com', 'role' => 'journalist'],
+        ['name' => 'Мария Козлова', 'email' => 'maria@example.com', 'role' => 'user'],
+        ['name' => 'Дмитрий Орлов', 'email' => 'dmitry@example.com', 'role' => 'admin'],
     ];
 @endphp
 
@@ -23,8 +101,8 @@
         <div class="section__head">
             <h2 class="section__title">Все новости</h2>
             <div class="filters">
-                <a href="{{ route('home') }}" class="filters__item filters__item--active">Все</a>
-                <a href="{{ route('category') }}" class="filters__item">ИТ</a>
+                <a href="{{ url('/') }}" class="filters__item filters__item--active">Все</a>
+                <a href="{{ url('/category') }}" class="filters__item">ИТ</a>
                 <a href="#" class="filters__item">Медицина</a>
                 <a href="#" class="filters__item">Космос</a>
             </div>
@@ -54,7 +132,7 @@
 @if ($page === 'category')
     <section class="container section">
         <div class="breadcrumbs">
-            <a href="{{ route('home') }}">Главная</a>
+            <a href="{{ url('/') }}">Главная</a>
             <span>/</span>
             <span>Информационные технологии</span>
         </div>
