@@ -7,13 +7,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
-    protected $fillable = [
-        'name',
-        'slug',
-    ];
+    protected $fillable = ['name'];
 
-    public function articles(): HasMany
+    public function texts(): HasMany
     {
-        return $this->hasMany(Article::class);
+        return $this->hasMany(Text::class);
     }
 }

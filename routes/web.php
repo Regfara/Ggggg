@@ -1,33 +1,41 @@
 <?php
 
-use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TextController;
+use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
 
-// Главная — все опубликованные статьи
-Route::get('/', [ArticleController::class, 'index'])->name('home');
+// ---- Открытые разделы: главная и категории (доступны всем) ----
+Route::get('/', [TextController::class, 'index'])->name('home');
+Route::get('/category/{category}', [TextController::class, 'category'])->name('category');
 
-// Категория — по умолчанию «Технологии», можно открыть любую: /category/medicine
-Route::get('/category/{slug?}', [ArticleController::class, 'category'])->name('category');
-
-// Админ — пока только вёрстка
-Route::get('/admin', [ArticleController::class, 'admin'])->name('admin');
-
-// Регистрация и вход — только для гостей
+// ---- Регистрация и вход (только для гостей) ----
 Route::middleware('guest')->group(function () {
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
 });
 
-// Только для авторизованных пользователей
-Route::middleware('auth')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-    // Журналист — создание и редактирование статей
-    Route::get('/journalist', [ArticleController::class, 'create'])->name('journalist');
-    Route::post('/journalist', [ArticleController::class, 'store'])->name('articles.store');
-    Route::get('/journalist/{article}/edit', [ArticleController::class, 'edit'])->name('articles.edit');
-    Route::put('/journalist/{article}', [ArticleController::class, 'update'])->name('articles.update');
-});
+// ---- Журналист (журналист и администратор) ----
+Route::middleware(['auth', RoleMiddleware::class . ':journalist,admin'])
+    ->prefix('journalist')
+    ->group(function () {
+        Route::get('/', [TextController::class, 'create'])->name('journalist');
+        Route::post('/', [TextController::class, 'store'])->name('journalist.store');
+        Route::get('/{text}/edit', [TextController::class, 'edit'])->name('journalist.edit');
+        Route::put('/{text}', [TextController::class, 'update'])->name('journalist.update');
+    });
+
+// ---- Админка (только администратор) ----
+Route::middleware(['auth', RoleMiddleware::class . ':admin'])
+    ->prefix('admin')
+    ->group(function () {
+        Route::get('/', [AdminController::class, 'index'])->name('admin');
+        Route::delete('/texts/{text}', [AdminController::class, 'destroy'])->name('admin.texts.destroy');
+        Route::patch('/texts/{text}/block', [AdminController::class, 'toggleBlock'])->name('admin.texts.block');
+        Route::patch('/users/{user}/role', [AdminController::class, 'updateRole'])->name('admin.users.role');
+    });

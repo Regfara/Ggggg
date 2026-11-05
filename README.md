@@ -1,60 +1,55 @@
-# Лабораторная работа №2 — «Веб сайт»
+# Лабораторные работы №1–4 — «Веб сайт»
 
-Новостной сайт на Laravel, тема «Научный прогресс». Статьи и пользователи хранятся в базе данных.
+Новостной сайт на Laravel. Статьи, категории, пользователи и роли хранятся в базе данных.
 
 ## Что сделано
 
-- Регистрация и вход только по логину и паролю, пароль хранится в хешированном виде, логин уникальный, есть выход из аккаунта.
-- **Главная** — все опубликованные статьи из базы, от новых к старым, с пагинацией. В карточке: заголовок, категория, автор, дата.
-- **Категория** — статьи одной категории (по умолчанию «Технологии»). Любая другая открывается по адресу `/category/medicine`, `/category/space`.
-- **Журналист** — создание и редактирование своих статей: заголовок, категория, текст. После сохранения статья появляется на главной и в своей категории. Можно сохранить черновик.
-- **Админ** — список статей из базы (пока только вёрстка).
-- Шапка и подвал вынесены в отдельные компоненты `components/header.blade.php` и `components/footer.blade.php` и подключаются на каждой странице.
+- **Лаба 1 (вёрстка):** разделы «Главная», «Категория», «Журналист», «Админ». Шапка и подвал вынесены в компоненты `header` и `footer`, каркас страницы — `layout`.
+- **Лаба 2 (БД, регистрация, статьи):** регистрация и вход по логину и паролю (пароль хранится хешем, логин уникальный), выход из аккаунта. Журналист создаёт статьи, они выводятся на главной (от новых к старым, с пагинацией) и в категории.
+- **Лаба 3 (таблицы и связи):** таблицы `roles`, `categories`, `users`, `texts`, связи «один ко многим», внешние ключи, правила удаления заданы явно.
+- **Лаба 4 (роли и Middleware):** `RoleMiddleware` ограничивает доступ. Пользователь — главная и категории; журналист — ещё и «Журналист»; администратор — все разделы, включая «Админ».
+- **Админка:** редактирование, блокировка и удаление статей, смена ролей пользователей.
 
 ## Файлы
 
 ```
-app/Http/Controllers/ArticleController.php
-app/Http/Controllers/AuthController.php
-app/Models/Article.php
-app/Models/Category.php
-app/Models/User.php
-database/factories/UserFactory.php
-database/migrations/0001_01_01_000000_create_users_table.php
-database/migrations/2026_10_23_000001_create_categories_table.php
-database/migrations/2026_10_23_000002_create_articles_table.php
-database/seeders/DatabaseSeeder.php
 routes/web.php
-resources/css/app.css
-resources/views/components/header.blade.php
-resources/views/components/footer.blade.php
-resources/views/components/article-card.blade.php
-resources/views/auth/login.blade.php
-resources/views/auth/register.blade.php
-resources/views/index.blade.php
-resources/views/category.blade.php
-resources/views/journalist.blade.php
-resources/views/admin.blade.php
+app/Http/Controllers/{AuthController,TextController,AdminController}.php
+app/Http/Middleware/RoleMiddleware.php
+app/Models/{User,Role,Category,Text}.php
+database/migrations/0000_01_01_000000_create_roles_table.php
+database/migrations/0000_01_01_000001_create_categories_table.php
+database/migrations/0001_01_01_000000_create_users_table.php
+database/migrations/2026_11_05_000000_create_texts_table.php
+database/seeders/DatabaseSeeder.php
+database/factories/UserFactory.php
+resources/views/components/{layout,header,footer}.blade.php
+resources/views/partials/card.blade.php
+resources/views/{home,category,journalist,admin}.blade.php
+resources/views/auth/{login,register}.blade.php
 ```
+
+## База данных
+
+| Таблица | Поля | Связь |
+|---|---|---|
+| `roles` | id, name (уникальное) | 1 роль → много пользователей |
+| `categories` | id, name (уникальное) | 1 категория → много статей |
+| `users` | id, login (уникальный), password (хеш), role_id | role_id → roles (запрет удаления роли) |
+| `texts` | id, heading, text, category_id, user_id, is_blocked, timestamps | category_id → categories (запрет удаления), user_id → users (каскадное удаление) |
 
 ## Как запустить
 
-Нужны PHP 8.2+ и Composer.
+Нужны PHP 8.3+ и Composer.
 
-1. Создать проект Laravel:
-
-```bash
-composer create-project laravel/laravel news
-cd news
-```
-
-2. Скачать этот репозиторий:
+1. Создать проект Laravel и перейти в него:
 
 ```bash
-git clone https://github.com/Regfara/Ggggg
+composer create-project laravel/laravel news-site
+cd news-site
 ```
 
-3. Скопировать папки `app`, `database`, `routes`, `resources` из репозитория в папку `news` с заменой файлов.
+2. Скачать этот репозиторий и скопировать папки `app`, `database`, `routes`, `resources` в `news-site` с заменой файлов.
 
 Windows:
 
@@ -71,43 +66,36 @@ Linux / macOS:
 cp -r Ggggg/app Ggggg/database Ggggg/routes Ggggg/resources .
 ```
 
-4. Создать таблицы и заполнить тестовыми данными (категории, пользователь, статьи):
+3. Убедиться, что в `.env` стоит `DB_CONNECTION=sqlite`, и создать таблицы с тестовыми данными:
 
 ```bash
 php artisan migrate:fresh --seed
 ```
 
-5. Запустить сервер:
+4. Запустить сервер и открыть http://127.0.0.1:8000:
 
 ```bash
 php artisan serve
 ```
 
-6. Открыть в браузере http://127.0.0.1:8000
+Команды `make:migration` и `make:model` запускать не нужно: миграции и модели уже в репозитории. Если они были созданы раньше, лишние файлы в `database/migrations` (кроме перечисленных выше и стандартных `cache`/`jobs`) нужно удалить, иначе будет ошибка `table already exists`.
 
-Тестовый пользователь: логин `journalist`, пароль `password`. Можно зарегистрировать своего.
+## Тестовые пользователи
 
-По умолчанию используется база SQLite (файл `database/database.sqlite`). Для MySQL поменять в `.env` строки `DB_CONNECTION`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` и снова выполнить шаг 4.
+| Логин | Пароль | Роль |
+|---|---|---|
+| `admin` | `admin123` | admin |
+| `journalist` | `journalist123` | journalist |
+| `user` | `user123` | user |
+
+Новые зарегистрированные пользователи получают роль `user`.
 
 ## Разделы
 
-| Адрес | Раздел |
-|---|---|
-| `/` | Главная |
-| `/category` | Категория «Технологии» |
-| `/journalist` | Журналист (нужен вход) |
-| `/admin` | Админ |
-| `/register` | Регистрация |
-| `/login` | Вход |
-
-## Ошибка «no such table: articles»
-
-Значит, таблицы ещё не созданы. В терминале остановить сервер (Ctrl + C) и выполнить:
-
-```bash
-cd C:\Users\User\Desktop\Ggggg-main\news
-php artisan migrate:fresh --seed
-php artisan serve
-```
-
-На вопрос о подтверждении ответить `yes`. Затем обновить страницу http://127.0.0.1:8000
+| Адрес | Раздел | Кому доступен |
+|---|---|---|
+| `/` | Главная | всем |
+| `/category/{id}` | Категория | всем |
+| `/register`, `/login` | Регистрация, вход | гостям |
+| `/journalist` | Журналист | journalist, admin |
+| `/admin` | Админ | admin |

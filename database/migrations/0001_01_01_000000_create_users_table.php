@@ -8,21 +8,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Пользователи: регистрация только по логину и паролю
+        // Пользователи: вход по логину и паролю, одна роль на пользователя
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('login')->unique();
             $table->string('password');
+            // Роль, назначенную хотя бы одному пользователю, удалить нельзя
+            $table->foreignId('role_id')->constrained('roles')->restrictOnDelete();
             $table->rememberToken();
             $table->timestamps();
         });
 
-        Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->string('token');
-            $table->timestamp('created_at')->nullable();
-        });
-
+        // Таблица сессий (по умолчанию Laravel хранит сессии в БД)
         Schema::create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();
             $table->foreignId('user_id')->nullable()->index();
@@ -35,8 +32,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('users');
     }
 };
